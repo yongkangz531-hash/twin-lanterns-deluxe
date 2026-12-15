@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twin Lanterns Deluxe — Spot the Difference</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(1100px 640px at 50% -10%, #3a2a6e 0%, #1d1747 55%, #120e30 100%);
+    color: #fdf3d8;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #wrap {
+    width: 1280px;
+    height: 720px;
+    padding: 14px 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    position: relative;
+  }
+  /* ---- header ---- */
+  #header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background: rgba(255, 243, 216, 0.06);
+    border: 1px solid rgba(255, 214, 140, 0.35);
+    border-radius: 16px;
+    padding: 8px 18px;
+  }
+  #brand { min-width: 300px; }
+  #brand h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 27px;
+    letter-spacing: 0.5px;
+    color: #ffd76a;
+    white-space: nowrap;
+  }
+  #brand h1 .lantern { color: #ff9ec4; }
+  #scene-line { font-size: 14.5px; color: #e8dcff; margin-top: 1px; white-space: nowrap; }
+  #scene-title { font-weight: 800; color: #ffffff; }
+  #found-block { text-align: center; margin-left: auto; }
+  #found-count { font-size: 34px; font-weight: 900; letter-spacing: 1px; color: #ffffff; line-height: 1; }
+  #hiding-pill {
+    display: inline-block;
+    margin-top: 5px;
+    background: #c93b4a;
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 1.2px;
+    padding: 3px 14px;
+    border-radius: 999px;
+  }
+  #hiding-pill.done { background: #2fae5f; }
+  #clock-block { min-width: 190px; text-align: center; }
+  #clock { font-size: 30px; font-weight: 900; color: #ffe9b0; line-height: 1; }
+  #clock.danger { color: #ff6a6a; }
+  #time-bar {
+    height: 10px;
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+  #time-bar-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #2fae5f, #ffd76a);
+    border-radius: 999px;
+    transition: width 0.25s linear;
+  }
+  #time-bar-fill.warning { background: linear-gradient(90deg, #f08c2e, #ffd76a); }
+  #time-bar-fill.danger { background: linear-gradient(90deg, #e04a3a, #ff8a5a); }
+  #score-block { min-width: 170px; text-align: right; }
+  #score { font-size: 21px; font-weight: 900; color: #ffffff; }
+  #combo { font-size: 16px; font-weight: 800; color: #ffb347; min-height: 21px; }
+  #hints-left { font-size: 13.5px; color: #e8dcff; font-weight: 700; display: inline-block; }
+  #cleared-count { display: inline-block; margin-left: 4px; }
+  /* ---- tabs + modes ---- */
+  #tabs-row { display: flex; align-items: center; gap: 8px; }
+  #scene-tabs { display: flex; gap: 6px; flex: 1; }
+  .tab {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: rgba(255, 243, 216, 0.08);
+    border: 1.5px solid rgba(255, 214, 140, 0.3);
+    color: #e8dcff;
+    font: 700 12px system-ui, sans-serif;
+    padding: 8px 2px;
+    border-radius: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tab:hover { background: rgba(255, 243, 216, 0.16); }
+  .tab.active { background: #ffd76a; color: #33234d; border-color: #ffd76a; }
+  .tab .tab-num {
+    display: inline-block;
+    background: rgba(20, 16, 40, 0.35);
+    border-radius: 999px;
+    min-width: 17px;
+    padding: 1px 3px;
+    margin-right: 2px;
+    font-size: 12px;
+  }
+  .tab.cleared .tab-num { background: #2fae5f; color: #ffffff; }
+  #cleared-count { font-weight: 800; color: #7fd1a0; font-size: 13.5px; white-space: nowrap; }
+  .mode-btn {
+    background: rgba(255, 243, 216, 0.08);
+    border: 1.5px solid rgba(255, 214, 140, 0.3);
+    color: #e8dcff;
+    font: 800 13.5px system-ui, sans-serif;
+    padding: 8px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .mode-btn.active { background: #ff7e9d; border-color: #ff7e9d; color: #3a1030; }
+  /* ---- panels ---- */
+  #panels { display: flex; gap: 16px; }
+  .panel-box { position: relative; }
+  canvas.panel {
+    width: 616px;
+    height: 440px;
+    display: block;
+    border-radius: 16px;
+    cursor: crosshair;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+    background: #241a4e;
+  }
+  /* ---- footer ---- */
+  #footer {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: rgba(255, 243, 216, 0.06);
+    border: 1px solid rgba(255, 214, 140, 0.35);
+    border-radius: 16px;
+    padding: 9px 13px;
+  }
+  #toast {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 800;
+    color: #b8f0c9;
+    min-height: 24px;
+    opacity: 0;
+    transition: opacity 0.25s;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #toast.show { opacity: 1; }
+  #toast.wrong { color: #ff9a9a; }
+  #toast.hint { color: #ffe9b0; }
+  #progress-dots { display: flex; gap: 6px; align-items: center; }
+  .dot {
+    width: 15px;
+    height: 15px;
+    border-radius: 999px;
+    border: 2.4px solid rgba(255, 214, 140, 0.75);
+    background: transparent;
+  }
+  .dot.found { background: #2fae5f; border-color: #2fae5f; }
+  .action-btn {
+    background: rgba(255, 243, 216, 0.1);
+    border: 1.5px solid rgba(255, 214, 140, 0.45);
+    color: #fdf3d8;
+    font: 800 13.5px system-ui, sans-serif;
+    padding: 9px 11px;
+    border-radius: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .action-btn:hover:not(:disabled) { background: rgba(255, 243, 216, 0.2); }
+  .action-btn.active { background: #ffd76a; color: #33234d; }
+  .action-btn:disabled { opacity: 0.45; cursor: default; }
+  #controls-line {
+    text-align: center;
+    font-size: 13.5px;
+    color: rgba(232, 220, 255, 0.75);
+    font-weight: 600;
+  }
+  #controls-line b { color: #ffe9b0; }
+  /* ---- win overlay ---- */
+  #win-overlay {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(14, 10, 36, 0.45);
+    border-radius: 20px;
+    z-index: 5;
+  }
+  #win-overlay.show { display: flex; }
+  #win-card {
+    background: linear-gradient(160deg, #3a2a6e, #241a4e);
+    border: 2px solid #ffd76a;
+    border-radius: 22px;
+    padding: 34px 52px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+  #win-stars { font-size: 52px; color: #ffd76a; letter-spacing: 8px; line-height: 1; }
+  #win-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 34px;
+    color: #ffffff;
+    margin: 10px 0 8px;
+  }
+  #win-detail { font-size: 16.5px; color: #e8dcff; margin-bottom: 20px; }
+  #win-next {
+    background: #ffd76a;
+    border: none;
+    color: #33234d;
+    font: 900 17px system-ui, sans-serif;
+    padding: 13px 30px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="header">
+    <div id="brand">
+      <h1><span class="lantern">🏮</span> Twin Lanterns Deluxe</h1>
+      <div id="scene-line"><span id="scene-title">Harbor Dawn</span> · <span id="scene-tagline">First light over the fishing boats</span></div>
+    </div>
+    <div id="found-block">
+      <div id="found-count">FOUND 0/7</div>
+      <span id="hiding-pill">7 STILL HIDING</span>
+    </div>
+    <div id="clock-block">
+      <div id="clock">⏱ 3:00</div>
+      <div id="time-bar"><div id="time-bar-fill"></div></div>
+    </div>
+    <div id="score-block">
+      <div id="score">SCORE 0</div>
+      <div id="combo"></div>
+      <div id="hints-left">💡 Hints 3</div>
+      <div id="cleared-count">Cleared 0/8 scenes</div>
+    </div>
+  </div>
+
+  <div id="tabs-row">
+    <div id="scene-tabs"></div>
+    <button class="mode-btn" data-mode="story">Story · 5</button>
+    <button class="mode-btn active" data-mode="classic">Classic · 7</button>
+    <button class="mode-btn" data-mode="expert">Expert · 10</button>
+  </div>
+
+  <div id="panels">
+    <div class="panel-box"><canvas id="panel-left" class="panel" width="616" height="440"></canvas></div>
+    <div class="panel-box"><canvas id="panel-right" class="panel" width="616" height="440"></canvas></div>
+  </div>
+
+  <div id="footer">
+    <div id="toast"></div>
+    <div id="progress-dots"></div>
+    <button id="hint-btn" class="action-btn">💡 Hint (H) · 3</button>
+    <button id="lens-btn" class="action-btn">🔍 Lens (L)</button>
+    <button id="shuffle-btn" class="action-btn">🎲 Shuffle</button>
+    <button id="restart-btn" class="action-btn">↺ Restart (R)</button>
+    <button id="next-btn" class="action-btn">Next (N) →</button>
+    <button id="sound-btn" class="action-btn">🔊 Sound</button>
+  </div>
+
+  <div id="controls-line">
+    Click <b>either picture</b> to mark a difference · wrong tap <b>−5s</b> ·
+    <b>H</b> hint · <b>L</b> lens · <b>R</b> restart · <b>N</b> next ·
+    <b>←↑↓→</b> + <b>Enter</b> keyboard play · 8 scenes · 80 differences
+  </div>
+
+  <div id="win-overlay">
+    <div id="win-card">
+      <div id="win-stars">★★★</div>
+      <div id="win-title">Harbor Dawn cleared!</div>
+      <div id="win-detail">All 7 differences found</div>
+      <button id="win-next">Next scene →</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
